@@ -44,7 +44,7 @@ export const ComentarioService = {
   // público: só os comentários visíveis
   async listar(postId) {
     await exigirPost(postId);
-    return ComentarioModel.listarPorPost(postId, { status: 'visivel' });
+    return ComentarioModel.buscarTodas({ postId, status: 'visivel' })
   },
 
   // moderação: todos, inclusive os ocultos
@@ -53,7 +53,7 @@ export const ComentarioService = {
     if (!podeModerar(usuario, post)) {
       throw new AppError('Só o autor do post ou um servidor pode ver os comentários ocultos', 403);
     }
-    return ComentarioModel.listarPorPost(postId);
+    return ComentarioModel.buscarTodas({ postId })
   },
 
   async moderar(id, status, usuario) {
@@ -67,7 +67,7 @@ export const ComentarioService = {
       throw new AppError('Só o autor do post ou um servidor pode moderar comentários', 403);
     }
 
-    return ComentarioModel.atualizarStatus(id, status);
+    return ComentarioModel.atualizar(id, { status })
   },
 
   async remover(id, usuario) {
