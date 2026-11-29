@@ -22,14 +22,19 @@ Projeto da disciplina **Aplicações e Tecnologia para Aplicação Servidor**.
 12. [Formato das respostas e códigos de status](#12-formato-das-respostas-e-códigos-de-status)
 13. [Como testar no Postman](#13-como-testar-no-postman)
 14. [Limitações conhecidas](#14-limitações-conhecidas)
-15. funções extras: 
-buscarPorEmail - Para que serve: Dar o erro 409 “e-mail já cadastrado” antes de gravar - Model: autor e leitor
-buscarRepresentanteDaSala - Para que serve: Regra - só um representante por sala - Model: autor
-contarDesde - Para que serve: Regra - representante publica até 2 posts por semana - Model: post
-removerPorAutor - Para que serve: Apagar os posts quando o autor é excluído - Model: post
-listarPorPost - Para que serve: Listar os comentários de um post (visíveis ou todos) - Model: comentário	
-atualizarStatus - Para que serve: Ocultar e reexibir comentário (moderação) - Model: comentário	
----
+
+### Funções dos models
+
+Cada model tem as funções padrão de que o sistema precisa: `inserir`, `buscarTodas`, `buscarPorId`, `atualizar` e `remover`. O leitor, por exemplo, só é cadastrado e consultado, então não tem `buscarTodas`, `atualizar` nem `remover`. `buscarTodas` aceita um filtro opcional, como `{ postId, status }` nos comentários.
+
+Foram necessárias estas **funções extras**, porque as regras de negócio dependem delas:
+
+| Função | Model | Para que serve |
+|---|---|---|
+| `buscarPorEmail` | autor e leitor | Dar o erro 409 "e-mail já cadastrado" antes de gravar |
+| `buscarRepresentanteDaSala` | autor | Regra: só um representante por sala |
+| `contarDesde` | post | Regra: representante publica até 2 posts por semana |
+| `removerPorAutor` | post | Apagar os posts quando o autor é excluído |
 
 ## 1. Sobre o projeto
 
