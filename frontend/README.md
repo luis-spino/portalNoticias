@@ -143,7 +143,7 @@ Documento retornado por `GET /api/posts` (um item da lista):
 {
   "_id": "6afda114510e6a18207dc475",
   "titulo": "Reunião de pais na sexta!!",
-  "conteudo": "fdhdfh",
+  "conteudo": "Reunião dos pais em relação ao mal comportamento dos alunos.",
   "tipo": "anuncio",
   "tags": [
     "tecnologia",
