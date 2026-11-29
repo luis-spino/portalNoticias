@@ -182,9 +182,10 @@ Por fim, sem `JOIN` obrigatório, a relação entre post e autor é uma referên
 
 Node.js 18.11 ou superior, Docker e o repositório clonado.
 
-### 1) API (na raiz do repositório)
+### 1) API (dentro da pasta backend)
 
 ```bash
+cd backend
 cp .env.example .env     # primeira vez
 npm install              # primeira vez
 npm run db:up            # sobe o MongoDB (Docker)

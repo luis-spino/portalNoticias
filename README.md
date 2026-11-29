@@ -108,47 +108,30 @@ Pontos importantes:
 
 ```
 portalNoticias/
-├── server.js                      Conecta ao banco, cria os índices e sobe o servidor
-├── package.json
-├── .env                           Variáveis de ambiente (não versionado)
-├── .env.example                   Modelo do .env
 ├── .gitignore
-├── .docker-compose.yml
 ├── README.md
-└── src/
-    ├── app.js                     Configura o Express, middlewares globais e rotas
-    ├── config/
-    │   ├── db.js                  MongoClient, conectarBanco() e getDb()
-    │   └── indices.js             Criação dos índices das coleções
-    ├── routes/
-    │   ├── autorRoutes.js
-    │   ├── postRoutes.js
-    │   ├── leitorRoutes.js
-    │   └── comentarioRoutes.js
-    ├── middlewares/
-    │   ├── logger.js              Log de cada requisição (global)
-    │   ├── autenticar.js          Identifica o usuário pelo header x-usuario-id
-    │   ├── permissoes.js          somenteAutores
-    │   ├── validarCampos.js       Confere campos obrigatórios do body
-    │   └── errorHandler.js        Tratamento centralizado de erros
-    ├── controllers/
-    │   ├── autorController.js
-    │   ├── postController.js
-    │   ├── leitorController.js
-    │   └── comentarioController.js
-    ├── services/
-    │   ├── autorService.js
-    │   ├── postService.js
-    │   ├── leitorService.js
-    │   └── comentarioService.js
-    ├── models/
-    │   ├── autorModel.js
-    │   ├── postModel.js
-    │   ├── leitorModel.js
-    │   └── comentarioModel.js
-    └── utils/
-        ├── AppError.js            Erro com mensagem e status HTTP
-        └── datas.js               inicioDaSemana()
+├── backend/
+│   ├── server.js
+│   ├── package.json
+│   ├── .env
+│   ├── .env.example
+│   ├── docker-compose.yml
+│   └── src/
+│       ├── app.js
+│       ├── config/
+│       ├── routes/
+│       ├── middlewares/
+│       ├── controllers/
+│       ├── services/
+│       ├── models/
+│       └── utils/
+└── frontend/
+    ├── package.json
+    ├── vite.config.js
+    └── src/
+        ├── components/
+        ├── servicos/
+        └── utils/
 ```
 
 ---
@@ -344,6 +327,7 @@ Exemplo de linha de log:
 ```bash
 git clone <https://github.com/luis-spino/portalNoticias.git>
 cd portalNoticias
+cd backend
 ```
 
 **2. Subir o MongoDB com Docker**
@@ -653,7 +637,7 @@ O frontend (React + Vite) está na pasta [`frontend/`](frontend/) e tem README p
 Para rodar tudo:
 
 ```bash
-# terminal 1 (raiz)
+# terminal 1 (dentro de backend/)
 npm run db:up ou docker start mongo-portal
 npm run dev
 
