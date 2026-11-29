@@ -23,19 +23,6 @@ Projeto da disciplina **Aplicações e Tecnologia para Aplicação Servidor**.
 13. [Como testar no Postman](#13-como-testar-no-postman)
 14. [Limitações conhecidas](#14-limitações-conhecidas)
 
-### Funções dos models
-
-Cada model tem as funções padrão de que o sistema precisa: `inserir`, `buscarTodas`, `buscarPorId`, `atualizar` e `remover`. O leitor, por exemplo, só é cadastrado e consultado, então não tem `buscarTodas`, `atualizar` nem `remover`. `buscarTodas` aceita um filtro opcional, como `{ postId, status }` nos comentários.
-
-Foram necessárias estas **funções extras**, porque as regras de negócio dependem delas:
-
-| Função | Model | Para que serve |
-|---|---|---|
-| `buscarPorEmail` | autor e leitor | Dar o erro 409 "e-mail já cadastrado" antes de gravar |
-| `buscarRepresentanteDaSala` | autor | Regra: só um representante por sala |
-| `contarDesde` | post | Regra: representante publica até 2 posts por semana |
-| `removerPorAutor` | post | Apagar os posts quando o autor é excluído |
-
 ## 1. Sobre o projeto
 
 **Tema:** Portal de notícias.
@@ -113,7 +100,7 @@ portalNoticias/
 ├── .env                           Variáveis de ambiente (não versionado)
 ├── .env.example                   Modelo do .env
 ├── .gitignore
-├── .docker-compose.yml
+├── docker-compose.yml
 ├── README.md
 └── src/
     ├── app.js                     Configura o Express, middlewares globais e rotas
@@ -126,6 +113,7 @@ portalNoticias/
     │   ├── leitorRoutes.js
     │   └── comentarioRoutes.js
     ├── middlewares/
+    │   ├── cors.js                Libera as origens do frontend e responde ao preflight
     │   ├── logger.js              Log de cada requisição (global)
     │   ├── autenticar.js          Identifica o usuário pelo header x-usuario-id
     │   ├── permissoes.js          somenteAutores
@@ -227,6 +215,20 @@ Nas respostas, o post traz também o objeto `autor` com `_id`, `nome` (com ✔ s
 - A **categoria** do post é o campo `tipo` (`projeto`, `evento`, `anuncio`).
 - As **tags** são livres, enviadas em lista (`["robotica", "estagio"]`), e servem para a busca.
 
+
+### Funções dos models
+
+Cada model tem as funções padrão de que o sistema precisa: `inserir`, `buscarTodas`, `buscarPorId`, `atualizar` e `remover`. O leitor, por exemplo, só é cadastrado e consultado, então não tem `buscarTodas`, `atualizar` nem `remover`. `buscarTodas` aceita um filtro opcional, como `{ postId, status }` nos comentários.
+
+Foram necessárias estas **funções extras**, porque as regras de negócio dependem delas:
+
+| Função | Model | Para que serve |
+|---|---|---|
+| `buscarPorEmail` | autor e leitor | Dar o erro 409 "e-mail já cadastrado" antes de gravar |
+| `buscarRepresentanteDaSala` | autor | Regra: só um representante por sala |
+| `contarDesde` | post | Regra: representante publica até 2 posts por semana |
+| `removerPorAutor` | post | Apagar os posts quando o autor é excluído |
+
 ---
 
 ## 7. Regras de negócio
@@ -302,6 +304,7 @@ O middleware `autenticar` procura esse `_id` primeiro em `autores` e depois em `
 
 | Middleware | Escopo | O que faz |
 |---|---|---|
+| `cors` | Global (primeiro) | Libera as origens do frontend (padrão `localhost:5173` e `4173`, configurável por `CORS_ORIGIN`) e responde ao preflight (`OPTIONS`) |
 | `express.json()` | Global | Lê o corpo das requisições em JSON |
 | `logger` | Global | Registra no terminal método, URL, status e tempo de cada requisição |
 | `autenticar` | Por rota | Identifica o usuário pelo header `x-usuario-id` |
@@ -342,11 +345,11 @@ Exemplo de linha de log:
 **1. Clonar o repositório e entrar na pasta**
 
 ```bash
-git clone <https://github.com/luis-spino/portalNoticias.git>
+git clone https://github.com/luis-spino/portalNoticias.git
 cd portalNoticias
 ```
 
-**2. Subir o MongoDB com Docker**
+**2. Criar o arquivo `.env` na raiz** (copie do `.env.example`)
 
 ```bash
 cp .env.example .env
@@ -359,18 +362,19 @@ cp .env.example .env
 | `MONGO_PASSWORD` | Senha do MongoDB |
 | `MONGO_DB` | Nome do banco |
 | `MONGODB_URI` | String de conexão (`authSource=admin` é necessário) |
+| `CORS_ORIGIN` | Origens do frontend liberadas no CORS, separadas por vírgula (opcional; padrão `http://localhost:5173,http://localhost:4173`) |
 
 O `.env` não é versionado (está no `.gitignore`).
 
-**3. Criar o arquivo `.env` na raiz** (copie do `.env.example`)
+**3. Subir o MongoDB com Docker**
 
-O projeto traz um `docker-compose.yml` que usa as credenciais do `.env`:
+O projeto traz um `docker-compose.yml` que usa as credenciais do `.env` (se as variáveis não existirem, usa `admin` e `senha_dev_123`):
 
 ```bash
 npm run db:up
 ```
 
-Confira com `docker ps` (deve aparecer o container `mongo-portal`).
+Confira com `docker ps` (deve aparecer o container `mongo-portal`). Se o container já existir e estiver parado: `docker start mongo-portal`.
 
 Scripts úteis do banco:
 
@@ -381,10 +385,6 @@ Scripts úteis do banco:
 | `npm run db:logs` | Mostra os logs do MongoDB |
 | `npm run db:shell` | Abre o shell do MongoDB no banco `portal_noticias` |
 | `npm run db:limpar` | Apaga os dados das coleções (mantém os índices) |
-
-Por que o `.env` vem antes: o `docker-compose.yml` lê `MONGO_USER` e `MONGO_PASSWORD` dele, então crie o `.env` (passo 3) antes de subir o banco.
-
-Confira com `docker ps`. Se o container já existir e estiver parado: `docker start mongo-portal`.
 
 
 **4. Instalar as dependências**
